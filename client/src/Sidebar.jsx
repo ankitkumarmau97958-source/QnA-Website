@@ -12,14 +12,17 @@ export default function Sidebar({ open, cid, onOpen, onNew, onDeleted, reloadKey
   const [renaming, setRenaming] = useState(null); // { id, title }
   const timer = useRef();
 
-  const load = (query = q) => api.list({ q: query }).then(setData).catch(() => {});
+  // Accepts both the new { pinned, items } reply and an older server's plain list.
+  const norm = (d) => (Array.isArray(d) ? { pinned: [], items: d, hasMore: false }
+    : { pinned: d?.pinned || [], items: d?.items || [], hasMore: Boolean(d?.hasMore) });
+  const load = (query = q) => api.list({ q: query }).then((d) => setData(norm(d))).catch(() => {});
   useEffect(() => { load(); }, [reloadKey]);
   const search = (v) => { setQ(v); clearTimeout(timer.current); timer.current = setTimeout(() => load(v), 300); };
 
   const more = async () => {
     setLoading(true);
     try {
-      const next = await api.list({ q, before: data.items.at(-1)?.updatedAt });
+      const next = norm(await api.list({ q, before: data.items.at(-1)?.updatedAt }));
       setData((d) => ({ ...d, items: [...d.items, ...next.items], hasMore: next.hasMore }));
     } catch {}
     setLoading(false);
