@@ -14,10 +14,12 @@ vi.mock("../services/gemini.js", () => ({
 
 let mongo, app;
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
+  // CI passes a ready MongoDB (MONGO_TEST_URI); locally an in-memory one is started.
+  const external = process.env.MONGO_TEST_URI;
+  if (!external) mongo = await MongoMemoryServer.create();
   // Set before the app loads, so values from a local .env file are not used.
   Object.assign(process.env, {
-    MONGO_URI: mongo.getUri(), JWT_SECRET: "test-secret", ADMIN_EMAILS: "admin@test.com",
+    MONGO_URI: external || mongo.getUri(), JWT_SECRET: "test-secret", ADMIN_EMAILS: "admin@test.com",
     DAILY_QUESTION_LIMIT: "4", SMTP_HOST: "", GOOGLE_CLIENT_ID: "", APP_URL: "http://app.test",
   });
   app = (await import("../server.js")).default;
