@@ -45,7 +45,12 @@ export default function Chat() {
 
   const refresh = () => setListKey((k) => k + 1);
   const flash = (t, ms = 2200) => { setToast(t); setTimeout(() => setToast(""), ms); };
-  useEffect(() => { api.personas().then(setPersonas).catch(() => {}); return () => speechSynthesis.cancel(); }, []);
+  const [mailOn, setMailOn] = useState(false);       // the server can send emails
+  useEffect(() => {
+    api.personas().then(setPersonas).catch(() => {});
+    api.config().then((c) => setMailOn(Boolean(c.emailEnabled))).catch(() => {});
+    return () => speechSynthesis.cancel();
+  }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: busy ? "auto" : "smooth" }); }, [msgs]);
   useEffect(() => { document.title = conv?.title ? `${conv.title} · QnA` : "QnA"; }, [conv?.title]);
 
@@ -237,7 +242,7 @@ export default function Chat() {
           </div>
         </header>
 
-        {!user.emailVerified && !hideVerify && (
+        {mailOn && !user.emailVerified && !hideVerify && (
           <div className="banner">
             Please confirm your email ({user.email}).
             <button onClick={() => api.resendVerify().then((r) => flash(r.sent ? "Confirmation email sent" : "Email is not set up on the server")).catch((e) => flash(e.message))}>Resend link</button>
