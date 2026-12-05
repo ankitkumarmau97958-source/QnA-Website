@@ -1,4 +1,1 @@
-{ "name": "qna-client", "private": true, "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "react-markdown": "^9.0.1", "react-router-dom": "^6.28.0" },
-  "devDependencies": { "@vitejs/plugin-react": "^4.3.4", "vite": "^5.4.11" } }
+{"name":"qna-client","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"katex":"^0.19.1","react":"^18.3.1","react-dom":"^18.3.1","react-markdown":"^9.0.1","react-router-dom":"^6.28.0","rehype-highlight":"^7.0.2","rehype-katex":"^7.0.1","remark-gfm":"^4.0.1","remark-math":"^6.0.0"},"devDependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^5.4.11"}}
